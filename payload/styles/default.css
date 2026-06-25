@@ -1,0 +1,461 @@
+[# ================================================================
+   default.css — md2pdf Corporate Theme Stylesheet
+   Jinja2-Template: [[ var ]] für Variablen, [% block %] für Logik
+   CSS-Klammern { } werden NICHT als Jinja2 interpretiert.
+   ================================================================ #]
+
+[# ── Kurzreferenzen ────────────────────────────────────── #]
+[% set m   = page.get("margin", {}) %]
+[% set t   = typography %]
+[% set h   = headings %]
+[% set c   = colors %]
+[% set hdr = header_cfg %]
+[% set ftr = footer_cfg %]
+[% set cd  = code_cfg %]
+[% set bq  = blockquote %]
+[% set tbl = table %]
+[% set lnk = links_cfg %]
+[% set img = images_cfg %]
+[% set hr  = hr_cfg %]
+[% set br  = breaks %]
+
+/* ================================================================
+   FONT IMPORT
+   ================================================================ */
+@font-face {
+    font-family: 'Outfit';
+    font-weight: 100 900;
+    font-style:  normal;
+    src: url('[[ fonts_dir ]]/Outfit-Variable.woff2') format('woff2'),
+         url('[[ fonts_dir ]]/Outfit-Variable.ttf')   format('truetype');
+}
+
+/* ================================================================
+   PAGE LAYOUT (CSS Paged Media / WeasyPrint)
+   ================================================================ */
+@page {
+    size: [[ page.get("format", "A4") ]];
+    margin: [[ m.get("top","25mm") ]] [[ m.get("right","22mm") ]] [[ m.get("bottom","25mm") ]] [[ m.get("left","22mm") ]];
+
+    [% if hdr.get("enabled", true) %]
+    @top-left {
+        content: element(pageHeader);
+        width:   [[ cw_mm ]]mm;
+        vertical-align: bottom;
+        padding-bottom: 3pt;
+    }
+    [% endif %]
+
+    [% if ftr.get("enabled", true) %]
+    @bottom-left {
+        content: element(pageFooter);
+        width:   [[ cw_mm ]]mm;
+        vertical-align: top;
+        padding-top: 3pt;
+    }
+    [% endif %]
+}
+
+/* Keine Kopfzeile auf der ersten Seite */
+@page :first {
+    @top-left    { content: none; }
+    @bottom-left { content: element(pageFooter); }
+}
+
+/* ================================================================
+   RUNNING ELEMENTS (Kopf- & Fußzeile)
+   ================================================================ */
+#running-header {
+    position:    running(pageHeader);
+    width:       [[ cw_mm ]]mm;
+    font-family: '[[ t.get("body_font","Outfit") ]]', sans-serif;
+    font-size:   [[ hdr.get("font_size","8.5pt") ]];
+    color:       [[ hdr.get("color","#757575") ]];
+    [% if hdr.get("border_bottom", true) %]
+    border-bottom: 0.5pt solid [[ hdr.get("color","#757575") ]];
+    padding-bottom: 3pt;
+    [% endif %]
+}
+
+#running-footer {
+    position:    running(pageFooter);
+    width:       [[ cw_mm ]]mm;
+    font-family: '[[ t.get("body_font","Outfit") ]]', sans-serif;
+    font-size:   [[ ftr.get("font_size","8.5pt") ]];
+    color:       [[ ftr.get("color","#757575") ]];
+    [% if ftr.get("border_top", true) %]
+    border-top:  0.5pt solid [[ ftr.get("color","#757575") ]];
+    padding-top: 3pt;
+    [% endif %]
+}
+
+.rh-inner, .rf-inner {
+    display: table;
+    width:   100%;
+}
+
+.rh-left,   .rh-center,   .rh-right,
+.rf-left,   .rf-center,   .rf-right {
+    display: table-cell;
+    width:   33.33%;
+}
+
+.rh-center, .rf-center { text-align: center; }
+.rh-right,  .rf-right  { text-align: right;  }
+
+/* CSS-Counter für Seitenzahlen */
+.pn-current::before { content: counter(page);  }
+.pn-total::before   { content: counter(pages); }
+
+/* ================================================================
+   RESET & BASE
+   ================================================================ */
+* {
+    box-sizing: border-box;
+    margin:  0;
+    padding: 0;
+}
+
+html, body {
+    font-family: '[[ t.get("body_font","Outfit") ]]', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size:   [[ t.get("body_size","10.5pt") ]];
+    font-weight: [[ t.get("body_weight",400) ]];
+    line-height: [[ t.get("body_line_height",1.5) ]];
+    color:       [[ c.get("text","#000000") ]];
+    background:  [[ c.get("background","#ffffff") ]];
+}
+
+#content { width: 100%; }
+
+.page-break { page-break-after: always; }
+
+/* ================================================================
+   ÜBERSCHRIFTEN
+   ================================================================ */
+h1, h2, h3, h4, h5, h6 {
+    font-weight:     [[ h.get("weight",500) ]];
+    line-height:     [[ h.get("line_height",1.1) ]];
+    letter-spacing:  [[ h.get("letter_spacing","0.03em") ]];
+    color:           [[ h.get("color","#000000") ]];
+    margin-top:      1.8em;
+    margin-bottom:   0.55em;
+    page-break-after: avoid;
+}
+
+h1:first-child, h2:first-child, h3:first-child { margin-top: 0; }
+
+h1 {
+    font-size:    [[ h.get("h1_size","24pt") ]];
+    margin-top:   2.2em;
+    [% if h.get("h1_border_bottom", true) %]
+    border-bottom: 2pt solid [[ c.get("primary","#9C3216") ]];
+    padding-bottom: 0.25em;
+    [% endif %]
+}
+
+h1:first-of-type { margin-top: 0; }
+
+[% if br.get("h1_page_break", false) %]
+h1             { page-break-before: always; }
+h1:first-of-type { page-break-before: avoid; }
+[% endif %]
+
+h2 {
+    font-size: [[ h.get("h2_size","19pt") ]];
+    color:     [[ h.get("h2_color", c.get("primary","#9C3216")) ]];
+    [% if h.get("h2_border_bottom", false) %]
+    border-bottom: 1pt solid currentColor;
+    padding-bottom: 0.2em;
+    [% endif %]
+}
+
+h3 {
+    font-size: [[ h.get("h3_size","11pt") ]];
+    color:     [[ h.get("h3_color", h.get("color","#000000")) ]];
+}
+h4 { font-size: [[ h.get("h4_size","13pt") ]]; }
+h5 { font-size: [[ h.get("h5_size","11pt") ]]; }
+
+h6 {
+    font-size: [[ h.get("h6_size","10.5pt") ]];
+    color:     [[ c.get("neutral_600","#757575") ]];
+}
+
+/* ================================================================
+   ABSÄTZE
+   ================================================================ */
+p {
+    margin-bottom: 0.9em;
+    orphans: 3;
+    widows:  3;
+}
+
+p:last-child { margin-bottom: 0; }
+
+/* ================================================================
+   LINKS
+   ================================================================ */
+a {
+    color:           [[ lnk.get("color","#000000") ]];
+    text-decoration: [[ lnk.get("decoration","underline") ]];
+    font-weight:     [[ lnk.get("weight",400) ]];
+}
+
+/* ================================================================
+   LISTEN
+   ================================================================ */
+ul, ol {
+    margin-bottom: 0.9em;
+    padding-left:  1.6em;
+}
+
+li {
+    margin-bottom: 0.25em;
+    line-height:   [[ t.get("body_line_height",1.5) ]];
+}
+
+ul       { list-style-type: disc; }
+ul ul    { list-style-type: circle; }
+ul ul ul { list-style-type: square; }
+
+ol       { list-style-type: decimal; }
+ol ol    { list-style-type: lower-alpha; }
+ol ol ol { list-style-type: lower-roman; }
+
+li > ul, li > ol {
+    margin-top:    0.25em;
+    margin-bottom: 0;
+}
+
+/* Definitionslisten */
+dl { margin-bottom: 0.9em; }
+dt {
+    font-weight: [[ h.get("weight",500) ]];
+    margin-top:  0.6em;
+}
+dd {
+    margin-left:   1.5em;
+    margin-bottom: 0.3em;
+}
+
+/* ================================================================
+   BLOCKQUOTES
+   ================================================================ */
+blockquote {
+    border-left:      [[ bq.get("border_left_width","3px") ]] solid [[ bq.get("border_left_color","#9C3216") ]];
+    background-color: [[ bq.get("background","#FAFAFA") ]];
+    color:            [[ bq.get("color","#424242") ]];
+    font-style:       [[ bq.get("font_style","normal") ]];
+    padding:          [[ bq.get("padding","14px 20px") ]];
+    margin:           1.2em 0;
+    page-break-inside: avoid;
+}
+
+blockquote p:last-child { margin-bottom: 0; }
+
+blockquote blockquote {
+    border-left-color:  [[ c.get("neutral_300","#E0E0E0") ]];
+    background-color:   transparent;
+    margin:             0.5em 0;
+}
+
+/* ================================================================
+   INLINE CODE
+   ================================================================ */
+code {
+    font-family:      'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size:        0.875em;
+    background-color: [[ cd.get("inline_background","#F5F5F5") ]];
+    color:            [[ cd.get("inline_color","#9C3216") ]];
+    padding:          0.1em 0.35em;
+    border-radius:    [[ cd.get("border_radius","4px") ]];
+    white-space:      pre-wrap;
+    word-break:       break-word;
+}
+
+/* ================================================================
+   CODE-BLÖCKE
+   ================================================================ */
+pre {
+    font-family:      'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size:        [[ cd.get("font_size","9pt") ]];
+    background-color: [[ cd.get("background","#0A1155") ]];
+    color:            [[ cd.get("color","#ffffff") ]];
+    padding:          15px 20px;
+    border-radius:    [[ cd.get("border_radius","4px") ]];
+    overflow-x:       auto;
+    white-space:      pre;
+    word-wrap:        normal;
+    line-height:      1.55;
+    margin:           1.2em 0;
+    page-break-inside: avoid;
+}
+
+pre code {
+    background-color: transparent;
+    color:            inherit;
+    font-size:        inherit;
+    padding:          0;
+    border-radius:    0;
+    white-space:      pre;
+}
+
+/* Pygments Syntax-Highlighting */
+.codehilite {
+    background-color: [[ cd.get("background","#0A1155") ]];
+    border-radius:    [[ cd.get("border_radius","4px") ]];
+    margin:           1.2em 0;
+    page-break-inside: avoid;
+    overflow:         hidden;
+}
+
+.codehilite pre {
+    margin:        0;
+    border-radius: 0;
+    background:    transparent;
+}
+
+[[ pygments_css ]]
+
+/* ================================================================
+   TABELLEN
+   ================================================================ */
+table {
+    width:            100%;
+    border-collapse:  collapse;
+    font-size:        [[ tbl.get("font_size","9.5pt") ]];
+    margin:           1.2em 0;
+    page-break-inside: avoid;
+}
+
+thead tr {
+    background-color: [[ tbl.get("header_background","#000000") ]];
+    color:            [[ tbl.get("header_color","#ffffff") ]];
+}
+
+th, td {
+    border:    0.5pt solid [[ tbl.get("border_color","#EEEEEE") ]];
+    padding:   7px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    font-weight:    [[ h.get("weight",500) ]];
+    letter-spacing: 0.02em;
+}
+
+tbody tr:nth-child(even) { background-color: [[ tbl.get("stripe_color","#FAFAFA") ]]; }
+tbody tr:nth-child(odd)  { background-color: [[ c.get("background","#ffffff") ]]; }
+
+/* ================================================================
+   BILDER
+   ================================================================ */
+img {
+    max-width: [[ img.get("max_width","100%") ]];
+    height:    auto;
+    display:   block;
+    margin:    1.2em auto;
+}
+
+figure {
+    margin:           1.5em 0;
+    page-break-inside: avoid;
+}
+
+figcaption {
+    font-size:     [[ img.get("caption_font_size","9pt") ]];
+    color:         [[ img.get("caption_color", c.get("neutral_600","#757575")) ]];
+    text-align:    center;
+    margin-top:    0.5em;
+    font-weight:   500;
+    letter-spacing: 0.02em;
+}
+
+/* ================================================================
+   TRENNLINIE
+   ================================================================ */
+hr {
+    border:       none;
+    border-top:   [[ hr.get("width","0.75pt") ]] solid [[ hr.get("color", c.get("neutral_200","#EEEEEE")) ]];
+    margin:       2em 0;
+}
+
+/* ================================================================
+   BETONUNG
+   ================================================================ */
+strong, b { font-weight: 700; }
+em, i     { font-style: italic; }
+mark {
+    background-color: [[ c.get("tertiary","#108285") ]]33;
+    color:            inherit;
+    padding:          0 0.15em;
+    border-radius:    2px;
+}
+
+/* ================================================================
+   FUSSNOTEN (Python-Markdown footnotes extension)
+   ================================================================ */
+.footnote {
+    font-size:  9pt;
+    color:      [[ c.get("neutral_600","#757575") ]];
+    border-top: 0.5pt solid [[ c.get("neutral_200","#EEEEEE") ]];
+    margin-top: 2.5em;
+    padding-top: 0.8em;
+}
+
+.footnote ol { padding-left: 1.2em; }
+.footnote li { margin-bottom: 0.3em; }
+
+/* ================================================================
+   INHALTSVERZEICHNIS
+   ================================================================ */
+#toc-section {
+    margin-bottom:     2em;
+    page-break-after:  always;
+}
+
+.toc-heading {
+    font-size:      [[ h.get("h2_size","19pt") ]];
+    color:          [[ h.get("h2_color", c.get("primary","#9C3216")) ]];
+    font-weight:    [[ h.get("weight",500) ]];
+    letter-spacing: [[ h.get("letter_spacing","0.03em") ]];
+    border-bottom:  2pt solid [[ c.get("primary","#9C3216") ]];
+    padding-bottom: 0.25em;
+    margin-bottom:  1em;
+    margin-top:     0;
+}
+
+/* Erzeugte TOC-Liste von Python-Markdown */
+.toc {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li {
+    margin-bottom: 0.3em;
+    line-height:   1.4;
+}
+
+.toc a {
+    text-decoration: none;
+    color:           [[ c.get("text","#000000") ]];
+    display:         flex;
+    justify-content: space-between;
+}
+
+/* Seitenzahl im TOC via target-counter */
+.toc a::after {
+    content:      target-counter(attr(href), page);
+    color:        [[ c.get("neutral_600","#757575") ]];
+    font-size:    0.9em;
+    flex-shrink:  0;
+    padding-left: 1em;
+    font-variant-numeric: tabular-nums;
+}
+
+.toc > li          { font-weight: 500; }
+.toc ul            { list-style: none; padding-left: 1.2em; margin-top: 0.2em; }
+.toc ul li         { font-weight: 400; }
+.toc ul ul         { padding-left: 1.2em; }
+.toc ul ul a       { font-size: 0.92em; color: [[ c.get("neutral_800","#424242") ]]; }

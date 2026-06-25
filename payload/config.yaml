@@ -1,0 +1,129 @@
+# ============================================================
+#  md2pdf — Konfiguration
+#  Abgeleitet aus Corporate WordPress Theme (theme.json)
+# ============================================================
+
+# ── Seiten-Layout ──────────────────────────────────────────
+page:
+  format: A4          # A4 | A3 | Letter | Legal
+  margin:
+    top:    25mm
+    right:  22mm
+    bottom: 25mm
+    left:   22mm
+
+# ── Seitenkopf (erscheint auf jeder Seite außer der ersten) ─
+header:
+  enabled: true
+  content_left:   ""            # Platzhalter: {title} {date}
+  content_center: ""
+  content_right:  "{title}"
+  border_bottom:  true
+  font_size:      7.5pt
+  color:          "#94A3B8"     # Blau-Grau (aus Referenz-PDF)
+
+# ── Seitenfuß ──────────────────────────────────────────────
+footer:
+  enabled: true
+  content_left:   ""            # Platzhalter: {title} {date} {page} {pages}
+  content_center: ""
+  content_right:  "Seite {page} / {pages}"
+  border_top:     true
+  font_size:      7.5pt
+  color:          "#94A3B8"     # Blau-Grau (aus Referenz-PDF)
+
+# ── Inhaltsverzeichnis ─────────────────────────────────────
+toc:
+  enabled: false
+  depth:   3
+  title:   "Inhaltsverzeichnis"
+
+# ── Typografie ─────────────────────────────────────────────
+typography:
+  body_font:        "Helvetica Neue"   # macOS Systemfont — exakt wie Referenz-PDF
+  body_size:        9.5pt
+  body_line_height: 1.45
+  body_color:       "#1E293B"          # Dunkelblau-Grau (aus Referenz-PDF)
+  body_weight:      400
+
+# ── Farbpalette (aus Corporate Theme) ──────────────────────
+colors:
+  primary:    "#9C3216"   # Dunkelrot    — Akzente, H2, Zitat-Randlinie
+  secondary:  "#D41DA3"   # Magenta      — für Callouts nutzbar
+  tertiary:   "#108285"   # Teal         — für Highlights nutzbar
+  quaternary: "#0A1155"   # Dunkelblau   — Code-Hintergrund
+  background: "#ffffff"   # Seiten-Hintergrund
+  text:       "#000000"   # Fließtext (Contrast)
+  neutral_50:  "#FAFAFA"
+  neutral_100: "#F5F5F5"
+  neutral_200: "#EEEEEE"
+  neutral_300: "#E0E0E0"
+  neutral_600: "#757575"
+  neutral_800: "#424242"
+  neutral_900: "#212121"
+
+# ── Überschriften ──────────────────────────────────────────
+headings:
+  weight:          700          # Bold (Helvetica-Bold)
+  line_height:     1.2
+  letter_spacing:  "normal"
+  color:           "#1A3A5C"    # Dunkelblau H1/H2 (aus Referenz-PDF)
+  h1_size:         20pt
+  h2_size:         14pt
+  h2_color:        "#1A3A5C"    # Dunkelblau (aus Referenz-PDF)
+  h3_size:         11pt
+  h3_color:        "#2563A8"    # Stahlblau H3 (aus Referenz-PDF)
+  h4_size:         10pt
+  h5_size:         9.5pt
+  h6_size:         9.5pt
+  h1_border_bottom: false
+  h2_border_bottom: false
+
+# ── Code-Blöcke ────────────────────────────────────────────
+code:
+  background:        "#1A3A5C"  # Dunkelblau (passend zum Dokument-Stil)
+  color:             "#ffffff"
+  font_size:         8.5pt
+  border_radius:     3px
+  inline_background: "#EFF6FF"  # Sehr helles Blau
+  inline_color:      "#1A3A5C"  # Dunkelblau
+  # Pygments-Styles: monokai | dracula | vs | friendly | github-dark
+  theme:             monokai
+
+# ── Blockquotes ────────────────────────────────────────────
+blockquote:
+  border_left_color: "#2563A8"  # Stahlblau (aus Referenz-PDF)
+  border_left_width: "3px"
+  background:        "#F8FAFC"  # Sehr helles Blau-Weiß
+  color:             "#334155"  # Dunkel-Grau-Blau (aus Referenz-PDF)
+  font_style:        italic
+  padding:           "10px 18px"
+
+# ── Tabellen ───────────────────────────────────────────────
+table:
+  header_background: "#1A3A5C"  # Dunkelblau (aus Referenz-PDF)
+  header_color:      "#ffffff"
+  border_color:      "#E2E8F0"  # Sehr helles Grau-Blau
+  stripe_color:      "#F8FAFC"
+  font_size:         8.5pt
+
+# ── Links ──────────────────────────────────────────────────
+links:
+  color:      "#000000"
+  decoration: underline         # underline | none
+  weight:     400
+
+# ── Bilder ─────────────────────────────────────────────────
+images:
+  max_width:         "100%"
+  caption_font_size: 9pt
+  caption_color:     "#757575"  # Neutral 600
+
+# ── Trennlinien ────────────────────────────────────────────
+hr:
+  color: "#EEEEEE"              # Neutral 200
+  width: "0.75pt"
+
+# ── Seitenumbrüche ─────────────────────────────────────────
+breaks:
+  h1_page_break: false          # true = H1 immer auf neuer Seite

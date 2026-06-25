@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }}</title>
+  <style>{{ inline_css }}</style>
+</head>
+<body>
+
+{#– Running header –#}
+{%- if header_cfg.get('enabled', true) %}
+<div id="running-header">
+  <div class="rh-inner">
+    <span class="rh-left">{{   header_cfg.get('content_left',   '') | process | safe }}</span>
+    <span class="rh-center">{{ header_cfg.get('content_center', '') | process | safe }}</span>
+    <span class="rh-right">{{  header_cfg.get('content_right',  '') | process | safe }}</span>
+  </div>
+</div>
+{%- endif %}
+
+{#– Running footer –#}
+{%- if footer_cfg.get('enabled', true) %}
+<div id="running-footer">
+  <div class="rf-inner">
+    <span class="rf-left">{{   footer_cfg.get('content_left',   '') | process | safe }}</span>
+    <span class="rf-center">{{ footer_cfg.get('content_center', '') | process | safe }}</span>
+    <span class="rf-right">{{  footer_cfg.get('content_right',  'Seite {page} / {pages}') | process | safe }}</span>
+  </div>
+</div>
+{%- endif %}
+
+{#– Main content –#}
+<div id="content">
+
+  {#– Table of contents –#}
+  {%- if config.get('toc', {}).get('enabled', false) and toc %}
+  <section id="toc-section">
+    <h2 class="toc-heading">{{ config.get('toc', {}).get('title', 'Inhaltsverzeichnis') }}</h2>
+    {{ toc | safe }}
+  </section>
+  <div class="page-break"></div>
+  {%- endif %}
+
+  {#– Body –#}
+  <div id="body">
+    {{ body | safe }}
+  </div>
+
+</div>
+</body>
+</html>

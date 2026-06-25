@@ -1,0 +1,7 @@
+# weasyprint wird via Homebrew installiert: brew install weasyprint
+markdown>=3.5.0
+jinja2>=3.1.0
+pyyaml>=6.0.0
+pygments>=2.17.0
+python-docx>=1.1.0
+# pandoc wird via Homebrew installiert: brew install pandoc
